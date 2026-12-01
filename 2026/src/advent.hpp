@@ -5,8 +5,18 @@
 #include <print>
 #include <map>
 #include <functional>
+#include <ranges>
+#include <algorithm>
 
 using namespace std;
 
 using u64 = uint64_t;
+
+
+struct Line {
+    string data;
+    friend std::istream& operator>>(std::istream& is, Line& l) {
+        return getline(is, l.data);
+    }
+};
 
