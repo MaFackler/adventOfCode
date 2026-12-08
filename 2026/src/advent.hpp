@@ -11,6 +11,8 @@
 #include <deque>
 #include <set>
 #include <cassert>
+#include <sstream>
+#include <numeric>
 
 using namespace std;
 
