@@ -13,6 +13,25 @@ bool try_match(const string &barcode, const string &part) {
     return true;
 }
 
+bool try_match2(const string &barcode, size_t n) {
+    string part = barcode.substr(0, n);
+    for (size_t i = 0; i < n; ++i) {
+        char c = part[i];
+        size_t barcode_index = i;
+        set<char> chars;
+        while (barcode_index < barcode.size()) {
+            chars.insert(barcode[barcode_index]);
+            barcode_index += n;
+        }
+        chars.erase('?');
+        if (chars.size() > 1) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 #if 0
 u64 calculate_instructions(string &barcode) {
     u64 res = 0;
@@ -52,9 +71,9 @@ u64 calculate_instructions(string &barcode) {
 
         string part = q.front();
         q.pop_front();
+        // println("try match {}", part);
         found = try_match(barcode, part);
         if (found) {
-            //println("found part {}", part);
             res = part.size();
             break;
         } else {
@@ -66,15 +85,30 @@ u64 calculate_instructions(string &barcode) {
     return res;
 }
 
+u64 calculate_instructions2(const string &barcode) {
+    size_t n = 1;
+    bool found = false;
+    while (not found) {
+        if (try_match2(barcode, n)) {
+            break;
+        }
+        n++;
+    }
+    return n;
+}
+
 int main() {
     string line;
     vector<string> instructions;
     u64 res = 0;
+    string long_instruction;
     while (cin >> line) {
         u64 value = calculate_instructions(line);
         // println("{} {}", line, value);
         res += value;
+        long_instruction += line;
     }
 
     println("{}", res);
+    println("{}", calculate_instructions2(long_instruction));
 }
