@@ -1,9 +1,11 @@
 #include "advent.hpp"
 
 
+
 i64 calculate(i64 res, string instruction) {
     string part = instruction.substr(1, instruction.size() - 2);
     // println("{} {}", instruction, res);
+    i64 res_before = res;
     if (part.starts_with('*')) {
         i64 value = stoll(string{part}.substr(1, part.size()));
         res *= value;
@@ -42,7 +44,18 @@ i64 calculate(i64 res, string instruction) {
             res = res * 10 + value;
         }
     }
+    if (((int) log10(res)) >= 4) {
+        res = res_before;
+    }
     return res;
+}
+
+i64 calculate_with_cache(map<pair<i64, string>, i64> &cache, i64 value, string instruction) {
+    auto key = make_pair(value, instruction);
+    if (not cache.contains(key)) {
+        cache[key] = calculate(value, instruction);
+    }
+    return cache[key];
 }
 
 
@@ -52,6 +65,33 @@ i64 calculate_sequence(const vector<string> &sequence) {
         res = calculate(res, part);
     }
     return res;
+}
+
+
+i64 part2(const vector<string> &buttons) {
+    map<pair<i64, string>, i64> cache;
+    deque<pair<i64, string>> q;
+    for (auto button : buttons) {
+        q.push_back(make_pair(0, button));
+    }
+
+    set<i64> values;
+
+    while (not q.empty()) {
+        auto [value, button] = q.front();
+        values.insert(value);
+        q.pop_front();
+        auto cache_size_before = cache.size();
+        auto new_value = calculate_with_cache(cache, value, button);
+
+        if (cache.size() != cache_size_before) {
+            for (auto &other_button : buttons) {
+                q.push_back(make_pair(new_value, other_button));
+            }
+        }
+    }
+
+    return accumulate(values.begin(), values.end(), 0);
 }
 
 int main() {
@@ -88,7 +128,6 @@ int main() {
     
     }
 
-
-    // println("{}", numbers);
     println("{}", accumulate(numbers.begin(), numbers.end(), 0));
+    println("{}", part2(buttons));
 }
