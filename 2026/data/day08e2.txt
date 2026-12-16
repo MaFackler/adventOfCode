@@ -1,0 +1,3 @@
+Seed: 123456789
+Password start: 60
+Password length: 8
