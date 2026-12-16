@@ -1,0 +1,3 @@
+Seed: nvwdmbkh
+Password start: 1240
+Password length: 16
